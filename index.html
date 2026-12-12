@@ -16,6 +16,8 @@
 html,body{height:100%;background:#0b0b0b;color:var(--branco);font:17px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
 .n{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:900;line-height:.86;letter-spacing:-.01em}
 button{font:inherit}
+.fit{white-space:nowrap;width:max-content;max-width:none}
+.fitw{overflow-wrap:normal;word-break:normal}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -34,9 +36,10 @@ button{font:inherit}
 .marca .wm small{font:700 9.5px/1.2 Barlow,sans-serif;letter-spacing:.06em;opacity:.8}
 #topo{position:absolute;top:24px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:5;transition:color .3s}
 #topo .tag{font:700 12px Barlow;opacity:.75}
+@media(max-width:400px){#topo .tag{display:none}}
 #topo.claro{color:#000}#topo.claro .marca{color:#000}
 .slide{position:absolute;inset:0;padding:84px 26px 44px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
-.slide.on{opacity:1}
+.slide.on{opacity:1;pointer-events:auto}
 .slide h2{font:800 clamp(30px,8.5vmin,46px)/1.04 "Barlow Condensed",sans-serif}
 .slide p{color:var(--suave);font-size:clamp(16px,4.3vmin,19px);max-width:30ch}
 .slide p strong{color:#fff}
@@ -73,7 +76,7 @@ button{font:inherit}
 </style>
 <div id="entrada">
   <div class="marca" data-marca></div>
-  <div class="n ano">2026</div>
+  <div class="n ano fit">2026</div>
   <h1>Meu ano no tatame.</h1>
   <form id="form" autocomplete="on">
     <label for="cel">Digite o celular cadastrado na escola</label>
@@ -98,14 +101,14 @@ button{font:inherit}
 </style>
 <section class="slide s0" data-claro>
   <div class="faixa"></div>
-  <div class="n ano sobe">2026</div>
+  <div class="n ano sobe fit">2026</div>
   <h2 class="sobe"><span data-t="nome"></span>, esse foi o seu ano no tatame.</h2>
   <p class="sobe" style="margin-top:10px">Toque para começar.</p>
 </section>
 
 <section class="slide">
   <p class="sobe">Em 2026 você fez</p>
-  <div class="n grande sobe" data-conta="aulas">0</div>
+  <div class="n grande sobe fit" data-conta="aulas">0</div>
   <h2 class="sobe" data-t="aulasPal"></h2>
   <p class="sobe" style="margin-top:14px" data-t="fraseAulas"></p>
 </section>
@@ -155,7 +158,7 @@ button{font:inherit}
 </style>
 <section class="slide s5" data-claro>
   <p class="sobe">Seu horário no tatame</p>
-  <div class="n sobe" data-t="horaTop" style="font-size:clamp(90px,30vmin,170px);color:#000"></div>
+  <div class="n sobe fit" data-t="horaTop" style="font-size:clamp(90px,30vmin,170px);color:#000"></div>
   <h2 class="sobe" data-t="fraseHoraTop"></h2>
   <p class="sobe" style="margin-top:12px" data-t="fraseHora"></p>
 </section>
@@ -200,7 +203,7 @@ button{font:inherit}
 </style>
 <section class="slide s9" data-cond="percentil" data-claro>
   <p class="sobe">Na Alliance SJC, você treinou mais que</p>
-  <div class="n pct sobe"><span data-t="percentil"></span>%</div>
+  <div class="n pct sobe fit"><span data-t="percentil"></span>%</div>
   <h2 class="sobe">dos alunos em 2026.</h2>
   <p class="sobe" style="margin-top:12px" data-t="frasePct"></p>
 </section>
@@ -215,14 +218,14 @@ button{font:inherit}
 </style>
 <section class="slide s10">
   <p class="sobe" style="margin-bottom:18px">Seu perfil de treino em 2026</p>
-  <div class="selo"><div class="n amarelo" style="font-size:clamp(34px,9.5vmin,56px);padding:0 12%" data-t="perfil"></div></div>
+  <div class="selo"><div class="n amarelo fitw" style="font-size:clamp(34px,9.5vmin,56px);padding:0 12%;width:100%;text-align:center" data-t="perfil"></div></div>
   <p class="sobe" data-t="frasePerfil"></p>
 </section>
 
 <section class="slide" data-cond="escola" style="background:var(--cinza)">
   <p class="sobe">E não foi só você.</p>
   <h2 class="sobe">Juntos, <span data-t="escolaAlunos"></span> alunos somaram</h2>
-  <div class="n grande sobe" style="font-size:clamp(100px,32vmin,190px)" data-t="escolaAulas"></div>
+  <div class="n grande sobe fit" style="font-size:clamp(100px,32vmin,190px)" data-t="escolaAulas"></div>
   <h2 class="sobe">presenças no tatame em 2026.</h2>
   <p class="sobe" style="margin-top:12px">Obrigado por fazer parte. Em 2027 tem mais.</p>
 </section>
@@ -340,7 +343,7 @@ const DUR=6500;
 const pontos=document.getElementById("pontos");
 function conta(el,alvo){
   const t0=performance.now();
-  const passo=t=>{const p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(alvo*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(passo)};
+  const passo=t=>{const p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(alvo*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(passo);else ajustar(el.closest(".slide"))};
   requestAnimationFrame(passo);
 }
 function entra(s){
@@ -353,6 +356,27 @@ function entra(s){
   if(s.classList.contains("sFim"))montaCard();
 }
 const tela=document.getElementById("tela"),topo=document.getElementById("topo");
+/* Ajusta cada tela ao tamanho do celular: número grande que não cabe na largura diminui,
+   e tela com conteúdo mais alto que a tela encolhe inteira. Vale com qualquer fonte, até sem a fonte carregada. */
+function ajustar(el){
+  if(!el)return;
+  el.style.zoom="";
+  el.querySelectorAll(".fit").forEach(f=>{
+    f.style.fontSize="";
+    const pai=f.parentElement,cs=getComputedStyle(pai);
+    const max=pai.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    let fs=parseFloat(getComputedStyle(f).fontSize),k=0;
+    while(f.offsetWidth>max&&k<40){fs*=0.94;f.style.fontSize=fs+"px";k++}
+  });
+  el.querySelectorAll(".fitw").forEach(f=>{
+    f.style.fontSize="";
+    let fs=parseFloat(getComputedStyle(f).fontSize),k=0;
+    while(f.scrollWidth>f.clientWidth+1&&k<30){fs*=0.94;f.style.fontSize=fs+"px";k++}
+  });
+  let z=1;
+  while(el.scrollHeight>el.clientHeight+2&&z>0.55){z-=0.05;el.style.zoom=z}
+}
+function ajustarTudo(){ajustar(document.getElementById("entrada"));document.querySelectorAll(".slide").forEach(ajustar)}
 function vai(i){
   i=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach((s,k)=>s.classList.toggle("on",k===i));
@@ -361,6 +385,7 @@ function vai(i){
   const claro=slides[i].hasAttribute("data-claro");
   topo.classList.toggle("claro",claro);tela.classList.toggle("claroFundo",claro);
   topo.querySelector("[data-marca]").innerHTML=marcaHTML(claro);
+  ajustar(slides[i]);
   entra(slides[i]);
   const ult=i===slides.length-1;
   document.getElementById("dica").hidden=ult;
@@ -407,6 +432,7 @@ function comecar(dados){
   const pEl=document.getElementById("ponta");if(pEl)pEl.innerHTML="<i></i>".repeat(Math.min(graus,10));
   document.getElementById("entrada").remove();
   vai(0);
+  prepararArquivo();
 }
 
 /* ---------- card para os stories ---------- */
@@ -421,15 +447,15 @@ async function montaCard(){
   cx.save();cx.translate(0,470);cx.rotate(-0.12);cx.fillStyle="#000";cx.fillRect(-100,0,W+200,90);cx.fillStyle=C;cx.fillRect(700,0,110,90);cx.restore();
   if(logoImgEsc&&logoImgEsc.complete&&logoImgEsc.naturalWidth){const h=210,w=h*logoImgEsc.naturalWidth/logoImgEsc.naturalHeight;cx.drawImage(logoImgEsc,W-72-w,48,w,h)}
   cx.fillStyle="#000";cx.font="700 30px Barlow";cx.fillText("SÃO JOSÉ DOS CAMPOS",76,96);
-  cx.fillStyle="#000";cx.font="900 300px 'Barlow Condensed'";cx.fillText("2026",62,420);
-  cx.fillStyle="#fff";cx.font="800 74px 'Barlow Condensed'";cx.fillText("Meu ano no tatame",72,690);
+  cx.fillStyle="#000";cx.font="900 300px 'Barlow Condensed'";cx.fillText("2026",62,420,700);
+  cx.fillStyle="#fff";cx.font="800 74px 'Barlow Condensed'";cx.fillText("Meu ano no tatame",72,690,W-144);
   const faixaTxt=corFaixa?" · faixa "+corFaixa+(graus?" · "+graus+"º grau":""):"";
-  cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 40px Barlow";cx.fillText(D.nome+faixaTxt,72,752);
+  cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 40px Barlow";cx.fillText(D.nome+faixaTxt,72,752,W-144);
   const itens=[[D.aulas,"aulas"],[D.dias,"dias de tatame"],[D.semanasTreino+"/"+D.semanas,"semanas com treino"],[hBR(D.horas_top[0][0]),"meu horário"]];
   itens.forEach((it,i)=>{
     const x=72+(i%2)*490,y=930+Math.floor(i/2)*300;
-    cx.fillStyle=Y;cx.font="900 170px 'Barlow Condensed'";cx.fillText(String(it[0]),x,y);
-    cx.fillStyle="#fff";cx.font="600 38px Barlow";cx.fillText(it[1],x+4,y+58);
+    cx.fillStyle=Y;cx.font="900 170px 'Barlow Condensed'";cx.fillText(String(it[0]),x,y,440);
+    cx.fillStyle="#fff";cx.font="600 38px Barlow";cx.fillText(it[1],x+4,y+58,440);
   });
   cx.fillStyle=C;cx.fillRect(72,1430,W-144,230);
   cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 34px Barlow";cx.fillText("Meu perfil de treino",112,1500);
@@ -442,18 +468,24 @@ async function montaCard(){
 }
 const aviso=document.getElementById("aviso");
 const LEGENDA="Meu 2026 no tatame. @alliancesjc #MeuAnoNoTatame";
-document.getElementById("compartilhar").addEventListener("click",async()=>{
-  const blob=await montaCard();
-  const arq=new File([blob],"meu-2026-no-tatame.png",{type:"image/png"});
-  try{
-    if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],text:LEGENDA});aviso.textContent="Escolha Instagram › Stories e marque @alliancesjc.";return}
-  }catch(e){if(e&&e.name==="AbortError")return}
-  try{
-    const dl=window.claude&&await window.claude.use("downloads");
-    if(dl){await dl.save({filename:"meu-2026-no-tatame.png",data:blob});aviso.textContent="Imagem salva. Abra o Instagram, poste nos Stories e marque @alliancesjc.";return}
-  }catch(e){}
-  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="meu-2026-no-tatame.png";document.body.appendChild(a);a.click();a.remove();aviso.textContent="Imagem salva. Se não baixou, pressione e segure a imagem."}
-  catch(e){aviso.textContent="Pressione e segure a imagem para salvar."}
+/* O card fica pronto assim que o aluno entra, para o toque em "Postar" chamar o compartilhamento na hora:
+   iPhone e Android só abrem o menu de compartilhar se a chamada vier direto do toque, sem espera no meio. */
+let arquivoCard=null;
+function prepararArquivo(){montaCard().then(b=>{arquivoCard=new File([b],"meu-2026-no-tatame.png",{type:"image/png"})}).catch(()=>{})}
+function salvarImagem(){
+  if(!cardBlob){aviso.textContent="Pressione e segure a imagem e escolha Salvar.";return}
+  (async()=>{
+    try{const dl=window.claude&&await window.claude.use("downloads");if(dl){await dl.save({filename:"meu-2026-no-tatame.png",data:cardBlob});aviso.textContent="Imagem salva. Abra o Instagram, poste nos Stories e marque @alliancesjc.";return}}catch(e){}
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(cardBlob);a.download="meu-2026-no-tatame.png";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    aviso.textContent="Se a imagem não foi salva, pressione e segure a imagem e escolha Salvar. Depois poste nos Stories e marque @alliancesjc.";
+  })();
+}
+document.getElementById("compartilhar").addEventListener("click",()=>{
+  const pode=arquivoCard&&navigator.share&&navigator.canShare&&navigator.canShare({files:[arquivoCard]});
+  if(!pode){salvarImagem();return}
+  navigator.share({files:[arquivoCard]})
+    .then(()=>{aviso.textContent="Escolha Instagram › Stories e marque @alliancesjc."})
+    .catch(e=>{if(e&&e.name==="AbortError")return;salvarImagem()});
 });
 document.getElementById("copiar").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(LEGENDA);aviso.textContent="Legenda copiada. É só colar no Instagram."}
@@ -509,6 +541,9 @@ if(DEMO){
   document.getElementById("form").appendChild(box);
 }
 requestAnimationFrame(tick);
+ajustarTudo();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ajustarTudo);
+addEventListener("resize",()=>{clearTimeout(window.__aj);window.__aj=setTimeout(ajustarTudo,150)});
 }
 </script>
 </body>
