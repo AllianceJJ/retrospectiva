@@ -232,7 +232,7 @@ button{font:inherit}
 
 <style>
 .sFim{justify-content:flex-start;padding-top:64px;align-items:center;gap:12px;background:#111}
-#card{width:auto;height:min(58vh,calc(100% - 230px));aspect-ratio:9/16;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#card{width:auto;height:min(52vh,calc(100% - 290px));aspect-ratio:9/16;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
 .acoes{display:grid;gap:8px;width:100%;max-width:320px;position:relative;z-index:6}
 .botao{appearance:none;border:0;border-radius:999px;background:var(--amarelo);color:#000;font:800 17px Barlow;padding:13px 20px;min-height:48px;cursor:pointer}
 .botao.sec{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
@@ -242,7 +242,8 @@ button{font:inherit}
 <section class="slide sFim">
   <img id="card" alt="Card da retrospectiva para postar nos stories">
   <div class="acoes">
-    <button class="botao" id="compartilhar">Postar nos Stories</button>
+    <button class="botao" id="compartilhar">Postar o card nos Stories</button>
+    <button class="botao" id="sequencia" style="background:#fff">Postar a sequência completa</button>
     <button class="botao sec" id="copiar">Copiar legenda com @alliancesjc</button>
   </div>
   <p id="aviso">No Instagram, escolha Stories e marque @alliancesjc.</p>
@@ -271,7 +272,9 @@ const marcaHTML=escura=>{
   return (src?`<img src="${src}" alt="">`:"")+`<span class="wm"><b>ALLIANCE</b><small>JIU JITSU · SÃO JOSÉ DOS CAMPOS</small></span>`;
 };
 document.querySelectorAll("[data-marca]").forEach(e=>e.innerHTML=marcaHTML(e.closest("#entrada")));
-let logoImg=null,logoImgEsc=null;
+let logoImg=null,logoImgEsc=null,simbImg=null,simbImgEsc=null;
+if(SIMB){simbImg=new Image();simbImg.src=SIMB}
+if(SIMB_ESC){simbImgEsc=new Image();simbImgEsc.src=SIMB_ESC}
 if(LOGO){logoImg=new Image();logoImg.src=LOGO}
 if(LOGO_ESCURA){logoImgEsc=new Image();logoImgEsc.src=LOGO_ESCURA}
 
@@ -302,7 +305,7 @@ function perfilDe(D){
   return P.find(r=>r[0]);
 }
 
-let D=null,P=null,corFaixa="",coresFaixa=[],graus=0;
+let D=null,P=null,TT=null,corFaixa="",coresFaixa=[],graus=0;
 function textos(){
   const maxM=Math.max(...D.meses);
   const topM=D.meses.map((v,i)=>v===maxM?i:-1).filter(i=>i>=0);
@@ -410,7 +413,7 @@ document.addEventListener("keydown",e=>{if(!D)return;if(e.key==="ArrowRight")vai
 
 function comecar(dados){
   D=dados;
-  const T=textos();
+  const T=textos();TT=T;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[e.dataset.t]??"");
   /* telas que dependem de dado opcional */
   document.querySelectorAll("[data-cond]").forEach(s=>{
@@ -433,8 +436,74 @@ function comecar(dados){
   document.getElementById("entrada").remove();
   vai(0);
   prepararArquivo();
+  setTimeout(()=>prepararSequencia().catch(()=>{}),1500);
 }
 
+/* ---------- sequência completa para os Stories: uma imagem 1080x1920 por tela ---------- */
+function quebra(c,txt,x,y,maxW,lh){
+  const pal=String(txt).split(" ");let linha="",yy=y;
+  for(const p of pal){const t=linha?linha+" "+p:p;if(c.measureText(t).width>maxW&&linha){c.fillText(linha,x,yy);linha=p;yy+=lh}else linha=t}
+  if(linha)c.fillText(linha,x,yy);return yy+lh;
+}
+function moldura(c,fundo,escuro,n,total){
+  const W=1080,H=1920;c.fillStyle=fundo;c.fillRect(0,0,W,H);
+  const tinta=escuro?"#000":"#fff",img=escuro?simbImgEsc:simbImg;
+  if(img&&img.complete&&img.naturalWidth){const h=96,w=h*img.naturalWidth/img.naturalHeight;c.drawImage(img,72,96,w,h)}
+  c.fillStyle=tinta;c.font="900 58px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText("ALLIANCE",200,150);
+  c.font="700 26px Barlow,Arial,sans-serif";c.fillText("JIU JITSU · SÃO JOSÉ DOS CAMPOS",202,186);
+  c.globalAlpha=.7;c.font="700 34px Barlow,Arial,sans-serif";c.fillText("@alliancesjc · #MeuAnoNoTatame",72,1830);
+  c.globalAlpha=1;
+  return tinta;
+}
+function telasSequencia(){
+  const Y="#FEBC11",C="#152E39",S="rgba(255,255,255,.72)";
+  const L=[];
+  L.push(c=>{moldura(c,Y,true,0,0);c.save();c.translate(0,560);c.rotate(-0.12);c.fillStyle="#000";c.fillRect(-100,0,1300,110);c.fillStyle=C;c.fillRect(700,0,130,110);c.restore();
+    c.fillStyle="#000";c.font="900 360px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText("2026",60,1180,960);c.font="800 100px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";quebra(c,D.nome+", esse foi o seu ano no tatame.",72,1330,936,104)});
+  L.push(c=>{moldura(c,"#000",false,0,0);c.fillStyle=S;c.font="600 52px Barlow,Arial,sans-serif";c.fillText("Em 2026 você fez",72,760);c.fillStyle=Y;c.font="900 420px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(String(D.aulas),60,1140,960);
+    c.fillStyle="#fff";c.font="800 120px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(TT.aulasPal,72,1290);c.fillStyle=S;c.font="500 46px Barlow,Arial,sans-serif";quebra(c,TT.fraseAulas,72,1400,920,62)});
+  L.push(c=>{moldura(c,"#000",false,0,0);c.fillStyle=S;c.font="600 46px Barlow,Arial,sans-serif";quebra(c,"Desde a sua primeira aula do ano, em "+TT.primeira+":",72,520,936,60);
+    const m=String(D.mapa),cols=8,gap=22,cel=(936-gap*(cols-1))/cols;for(let i=0;i<m.length;i++){const x=72+(i%cols)*(cel+gap)+cel/2,y=680+Math.floor(i/cols)*(cel+gap)+cel/2;c.beginPath();c.arc(x,y,cel/2,0,Math.PI*2);c.fillStyle=m[i]==="1"?Y:"rgba(255,255,255,.14)";c.fill()}
+    const yb=680+Math.ceil(m.length/cols)*(cel+gap)+90;c.fillStyle=Y;c.font="900 150px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(String(D.semanasTreino),72,yb);const w=c.measureText(String(D.semanasTreino)).width;
+    c.fillStyle="#fff";c.font="800 64px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(TT.semanasPal+", de "+D.semanas+".",72+w+24,yb,936-w-24);c.fillStyle=S;c.font="500 44px Barlow,Arial,sans-serif";quebra(c,TT.fraseSemanas,72,yb+90,936,58)});
+  L.push(c=>{moldura(c,"#000",false,0,0);c.fillStyle="#fff";c.font="800 92px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";const yb=quebra(c,"Seu mês mais forte: "+TT.mesTop+".",72,560,936,96);
+    const mx=Math.max(...D.meses,1),base=1500,alt=1500-yb-120,bw=(936-11*16)/12;const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+    D.meses.forEach((v,i)=>{const h=v/mx*alt,x=72+i*(bw+16);c.fillStyle=v===mx?Y:"rgba(255,255,255,.22)";c.fillRect(x,base-h,bw,h);c.fillStyle=v===mx?"#fff":S;c.font="700 30px Barlow,Arial,sans-serif";c.textAlign="center";c.fillText(MES[i],x+bw/2,base+48);if(v)c.fillText(String(v),x+bw/2,base-h-16);c.textAlign="left"});
+    c.fillStyle=S;c.font="500 42px Barlow,Arial,sans-serif";quebra(c,TT.fraseMes,72,1650,936,56)});
+  L.push(c=>{moldura(c,Y,true,0,0);c.fillStyle="rgba(0,0,0,.72)";c.font="600 52px Barlow,Arial,sans-serif";c.fillText("Seu horário no tatame",72,700);c.fillStyle="#000";c.font="900 330px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(TT.horaTop,60,1040,960);
+    c.font="800 84px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";const y=quebra(c,TT.fraseHoraTop,72,1180,936,90);c.fillStyle="rgba(0,0,0,.72)";c.font="500 44px Barlow,Arial,sans-serif";quebra(c,TT.fraseHora,72,y+30,936,58)});
+  L.push(c=>{moldura(c,C,false,0,0);c.fillStyle=S;c.font="600 46px Barlow,Arial,sans-serif";c.fillText("Quem mais esteve com você no tatame",72,560,936);c.fillStyle=Y;c.font="800 110px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(TT.profTop,72,700,936);
+    c.fillStyle="#fff";c.font="800 76px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";let y=quebra(c,TT.fraseProf,72,800,936,82)+60;const mx=D.profs[0][1];
+    D.profs.slice(0,3).forEach((p,i)=>{c.fillStyle="#fff";c.font="700 46px Barlow,Arial,sans-serif";c.fillText(p[0],72,y);c.textAlign="right";c.fillText(p[1]+(p[1]===1?" aula":" aulas"),1008,y);c.textAlign="left";
+      c.fillStyle="rgba(255,255,255,.14)";c.fillRect(72,y+26,936,30);c.fillStyle=i?"rgba(255,255,255,.55)":Y;c.fillRect(72,y+26,936*p[1]/mx,30);y+=150})});
+  if(D.percentil>=50)L.push(c=>{moldura(c,Y,true,0,0);c.fillStyle="rgba(0,0,0,.72)";c.font="600 52px Barlow,Arial,sans-serif";quebra(c,"Na Alliance SJC, você treinou mais que",72,760,936,64);c.fillStyle="#000";c.font="900 380px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText(D.percentil+"%",60,1180,960);
+    c.font="800 96px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";c.fillText("dos alunos em 2026.",72,1320,936);c.fillStyle="rgba(0,0,0,.72)";c.font="500 44px Barlow,Arial,sans-serif";quebra(c,TT.frasePct,72,1420,936,58)});
+  L.push(c=>{moldura(c,"#000",false,0,0);c.fillStyle=S;c.font="600 48px Barlow,Arial,sans-serif";c.textAlign="center";c.fillText("Seu perfil de treino em 2026",540,560);
+    c.strokeStyle=Y;c.lineWidth=8;c.beginPath();c.arc(540,960,330,0,Math.PI*2);c.stroke();c.fillStyle=Y;c.font="900 120px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";
+    const pal=P[1].split(" ");const linhas=pal.length>2?[pal.slice(0,-1).join(" "),pal[pal.length-1]]:pal.length===2&&c.measureText(P[1]).width>560?pal:[P[1]];
+    linhas.forEach((l,i)=>c.fillText(l,540,1000+(i-(linhas.length-1)/2)*120-20,580));
+    c.fillStyle=S;c.font="500 46px Barlow,Arial,sans-serif";c.textAlign="left";const sv=c.textAlign;c.textAlign="center";
+    const pal2=P[2].split(" ");let linha="",yy=1420;for(const p of pal2){const t=linha?linha+" "+p:p;if(c.measureText(t).width>900&&linha){c.fillText(linha,540,yy);linha=p;yy+=62}else linha=t}if(linha)c.fillText(linha,540,yy);c.textAlign="left"});
+  return L;
+}
+let sequencia=null;
+async function prepararSequencia(){
+  try{await document.fonts.load("900 100px 'Barlow Condensed','Arial Narrow',Arial,sans-serif");await document.fonts.load("600 40px Barlow,Arial,sans-serif")}catch(e){}
+  await Promise.all([simbImg,simbImgEsc].filter(Boolean).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const L=telasSequencia(),total=L.length+1,arqs=[];
+  for(let i=0;i<L.length;i++){
+    const cv2=document.createElement("canvas");cv2.width=1080;cv2.height=1920;const c=cv2.getContext("2d");
+    L[i](c);
+    const blob=await new Promise(r=>cv2.toBlob(r,"image/jpeg",0.92));
+    arqs.push(new File([blob],"meu-2026-"+String(i+1).padStart(2,"0")+".jpg",{type:"image/jpeg"}));
+  }
+  const card=await montaCard();
+  arqs.push(new File([card],"meu-2026-"+String(total).padStart(2,"0")+".png",{type:"image/png"}));
+  sequencia=arqs;
+}
+function baixarTodas(arqs){
+  arqs.forEach((f,i)=>setTimeout(()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}catch(e){}},i*400));
+}
 /* ---------- card para os stories ---------- */
 const cv=document.getElementById("cv"),cx=cv.getContext("2d");
 let cardBlob=null;
@@ -446,22 +515,22 @@ async function montaCard(){
   cx.fillStyle=Y;cx.fillRect(0,0,W,560);
   cx.save();cx.translate(0,470);cx.rotate(-0.12);cx.fillStyle="#000";cx.fillRect(-100,0,W+200,90);cx.fillStyle=C;cx.fillRect(700,0,110,90);cx.restore();
   if(logoImgEsc&&logoImgEsc.complete&&logoImgEsc.naturalWidth){const h=210,w=h*logoImgEsc.naturalWidth/logoImgEsc.naturalHeight;cx.drawImage(logoImgEsc,W-72-w,48,w,h)}
-  cx.fillStyle="#000";cx.font="700 30px Barlow";cx.fillText("SÃO JOSÉ DOS CAMPOS",76,96);
-  cx.fillStyle="#000";cx.font="900 300px 'Barlow Condensed'";cx.fillText("2026",62,420,700);
-  cx.fillStyle="#fff";cx.font="800 74px 'Barlow Condensed'";cx.fillText("Meu ano no tatame",72,690,W-144);
+  cx.fillStyle="#000";cx.font="700 30px Barlow,Arial,sans-serif";cx.fillText("SÃO JOSÉ DOS CAMPOS",76,96);
+  cx.fillStyle="#000";cx.font="900 300px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";cx.fillText("2026",62,420,700);
+  cx.fillStyle="#fff";cx.font="800 74px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";cx.fillText("Meu ano no tatame",72,690,W-144);
   const faixaTxt=corFaixa?" · faixa "+corFaixa+(graus?" · "+graus+"º grau":""):"";
-  cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 40px Barlow";cx.fillText(D.nome+faixaTxt,72,752,W-144);
+  cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 40px Barlow,Arial,sans-serif";cx.fillText(D.nome+faixaTxt,72,752,W-144);
   const itens=[[D.aulas,"aulas"],[D.dias,"dias de tatame"],[D.semanasTreino+"/"+D.semanas,"semanas com treino"],[hBR(D.horas_top[0][0]),"meu horário"]];
   itens.forEach((it,i)=>{
     const x=72+(i%2)*490,y=930+Math.floor(i/2)*300;
-    cx.fillStyle=Y;cx.font="900 170px 'Barlow Condensed'";cx.fillText(String(it[0]),x,y,440);
-    cx.fillStyle="#fff";cx.font="600 38px Barlow";cx.fillText(it[1],x+4,y+58,440);
+    cx.fillStyle=Y;cx.font="900 170px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";cx.fillText(String(it[0]),x,y,440);
+    cx.fillStyle="#fff";cx.font="600 38px Barlow,Arial,sans-serif";cx.fillText(it[1],x+4,y+58,440);
   });
   cx.fillStyle=C;cx.fillRect(72,1430,W-144,230);
-  cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 34px Barlow";cx.fillText("Meu perfil de treino",112,1500);
-  cx.fillStyle=Y;cx.font="900 104px 'Barlow Condensed'";cx.fillText(P[1],108,1615,W-220);
-  cx.fillStyle="#fff";cx.font="700 44px Barlow";cx.fillText("@alliancesjc",72,1790);
-  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 32px Barlow";cx.fillText("#MeuAnoNoTatame",72,1845);
+  cx.fillStyle="rgba(255,255,255,.7)";cx.font="600 34px Barlow,Arial,sans-serif";cx.fillText("Meu perfil de treino",112,1500);
+  cx.fillStyle=Y;cx.font="900 104px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";cx.fillText(P[1],108,1615,W-220);
+  cx.fillStyle="#fff";cx.font="700 44px Barlow,Arial,sans-serif";cx.fillText("@alliancesjc",72,1790);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 32px Barlow,Arial,sans-serif";cx.fillText("#MeuAnoNoTatame",72,1845);
   cardBlob=await new Promise(r=>cv.toBlob(r,"image/png"));
   document.getElementById("card").src=cv.toDataURL("image/png");
   return cardBlob;
@@ -486,6 +555,15 @@ document.getElementById("compartilhar").addEventListener("click",()=>{
   navigator.share({files:[arquivoCard]})
     .then(()=>{aviso.textContent="Escolha Instagram › Stories e marque @alliancesjc."})
     .catch(e=>{if(e&&e.name==="AbortError")return;salvarImagem()});
+});
+document.getElementById("sequencia").addEventListener("click",()=>{
+  if(!sequencia){aviso.textContent="Preparando as imagens… toque de novo em alguns segundos.";return}
+  const pode=navigator.share&&navigator.canShare&&navigator.canShare({files:sequencia});
+  const dica="Depois, no Instagram: Stories › toque em Selecionar e escolha as "+sequencia.length+" imagens na ordem. Marque @alliancesjc.";
+  if(!pode){baixarTodas(sequencia);aviso.textContent="Salvando "+sequencia.length+" imagens. "+dica;return}
+  navigator.share({files:sequencia})
+    .then(()=>{aviso.textContent="Se escolheu Salvar imagens: "+dica})
+    .catch(e=>{if(e&&e.name==="AbortError")return;baixarTodas(sequencia);aviso.textContent="Salvando "+sequencia.length+" imagens. "+dica});
 });
 document.getElementById("copiar").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(LEGENDA);aviso.textContent="Legenda copiada. É só colar no Instagram."}
